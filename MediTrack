@@ -1,0 +1,310 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.time.format.DateTimeParseException;
+
+class Medicine {
+    int id;
+    String name;
+    String batchNumber;
+    int quantity;
+    LocalDate expiryDate;
+    int minimumStock;
+
+    Medicine(int id, String name, String batchNumber,
+             int quantity, LocalDate expiryDate, int minimumStock) {
+
+        this.id = id;
+        this.name = name;
+        this.batchNumber = batchNumber;
+        this.quantity = quantity;
+        this.expiryDate = expiryDate;
+        this.minimumStock = minimumStock;
+    }
+}
+
+public class Main {
+
+    static Scanner sc = new Scanner(System.in);
+    static ArrayList<Medicine> medicines = new ArrayList<>();
+
+    // Find medicine using ID
+    static Medicine findMedicine(int id) {
+        for (Medicine m : medicines) {
+            if (m.id == id) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    // Add medicine
+    static void addMedicine() {
+
+        System.out.println("\n--- Add Medicine ---");
+
+        System.out.print("Enter Medicine ID: ");
+        int id = Integer.parseInt(sc.nextLine());
+
+        if (findMedicine(id) != null) {
+            System.out.println("Medicine ID already exists!");
+            return;
+        }
+
+        System.out.print("Enter Medicine Name: ");
+        String name = sc.nextLine();
+
+        System.out.print("Enter Batch Number: ");
+        String batch = sc.nextLine();
+
+        System.out.print("Enter Quantity: ");
+        int quantity = Integer.parseInt(sc.nextLine());
+
+        System.out.print("Enter Expiry Date (YYYY-MM-DD): ");
+        LocalDate expiry = LocalDate.parse(sc.nextLine());
+
+        System.out.print("Enter Minimum Stock Level: ");
+        int minStock = Integer.parseInt(sc.nextLine());
+
+        if (quantity < 0 || minStock < 0) {
+            System.out.println("Quantity and minimum stock cannot be negative!");
+            return;
+        }
+
+        if (!expiry.isAfter(LocalDate.now())) {
+            System.out.println("Please enter a future expiry date!");
+            return;
+        }
+
+        Medicine m = new Medicine(
+            id, name, batch, quantity, expiry, minStock
+        );
+
+        medicines.add(m);
+
+        System.out.println("Medicine added successfully!");
+    }
+
+    // View all medicines
+    static void viewMedicines() {
+
+        System.out.println("\n--- Medicine Inventory ---");
+
+        if (medicines.isEmpty()) {
+            System.out.println("No medicines available.");
+            return;
+        }
+
+        for (Medicine m : medicines) {
+            System.out.println("----------------------------");
+            System.out.println("ID: " + m.id);
+            System.out.println("Name: " + m.name);
+            System.out.println("Batch Number: " + m.batchNumber);
+            System.out.println("Quantity: " + m.quantity);
+            System.out.println("Expiry Date: " + m.expiryDate);
+            System.out.println("Minimum Stock: " + m.minimumStock);
+        }
+    }
+
+    // Search medicine
+    static void searchMedicine() {
+
+        System.out.println("\n--- Search Medicine ---");
+
+        System.out.print("Enter Medicine ID: ");
+        int id = Integer.parseInt(sc.nextLine());
+
+        Medicine m = findMedicine(id);
+
+        if (m != null) {
+            System.out.println("Medicine Found!");
+            System.out.println("Name: " + m.name);
+            System.out.println("Batch Number: " + m.batchNumber);
+            System.out.println("Quantity: " + m.quantity);
+            System.out.println("Expiry Date: " + m.expiryDate);
+        } else {
+            System.out.println("Medicine not found!");
+        }
+    }
+
+    // Check expired medicines
+    static void checkExpiredMedicines() {
+
+        System.out.println("\n--- Expired Medicines ---");
+
+        boolean found = false;
+        LocalDate today = LocalDate.now();
+
+        for (Medicine m : medicines) {
+            if (m.expiryDate.isBefore(today)) {
+                System.out.println(
+                    m.name + " | Batch: " + m.batchNumber +
+                    " | Expired on: " + m.expiryDate
+                );
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No expired medicines found.");
+        }
+    }
+
+    // Check medicines expiring within 90 days
+    static void checkNearExpiryMedicines() {
+
+        System.out.println("\n--- Near Expiry Medicines ---");
+
+        boolean found = false;
+        LocalDate today = LocalDate.now();
+
+        for (Medicine m : medicines) {
+
+            long days = ChronoUnit.DAYS.between(
+                today, m.expiryDate
+            );
+
+            if (days >= 0 && days <= 90) {
+                System.out.println(
+                    m.name + " | Batch: " + m.batchNumber +
+                    " | Expires on: " + m.expiryDate +
+                    " | Days remaining: " + days
+                );
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No near-expiry medicines found.");
+        }
+    }
+
+    // Check low stock
+    static void checkLowStock() {
+
+        System.out.println("\n--- Low Stock Medicines ---");
+
+        boolean found = false;
+
+        for (Medicine m : medicines) {
+
+            if (m.quantity <= m.minimumStock) {
+                System.out.println(
+                    m.name + " | Available: " + m.quantity +
+                    " | Minimum Required: " + m.minimumStock
+                );
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No low-stock medicines found.");
+        }
+    }
+
+    // Update medicine stock
+    static void updateStock() {
+
+        System.out.println("\n--- Update Medicine Stock ---");
+
+        System.out.print("Enter Medicine ID: ");
+        int id = Integer.parseInt(sc.nextLine());
+
+        Medicine m = findMedicine(id);
+
+        if (m == null) {
+            System.out.println("Medicine not found!");
+            return;
+        }
+
+        System.out.println("Medicine Name: " + m.name);
+        System.out.println("Current Quantity: " + m.quantity);
+
+        System.out.print("Enter New Quantity: ");
+        int newQuantity = Integer.parseInt(sc.nextLine());
+
+        if (newQuantity < 0) {
+            System.out.println("Quantity cannot be negative!");
+            return;
+        }
+
+        m.quantity = newQuantity;
+
+        System.out.println("Stock updated successfully!");
+    }
+
+    // Main method
+    public static void main(String[] args) {
+
+        int choice = 0;
+
+        do {
+
+            System.out.println("\n================================");
+            System.out.println("       MEDTRACK SYSTEM");
+            System.out.println("================================");
+            System.out.println("1. Add Medicine");
+            System.out.println("2. View All Medicines");
+            System.out.println("3. Search Medicine");
+            System.out.println("4. Check Expired Medicines");
+            System.out.println("5. Check Near Expiry Medicines");
+            System.out.println("6. Check Low Stock");
+            System.out.println("7. Update Stock");
+            System.out.println("8. Exit");
+            System.out.println("================================");
+
+            System.out.print("Enter your choice: ");
+
+            try {
+                choice = Integer.parseInt(sc.nextLine());
+
+                switch (choice) {
+
+                    case 1:
+                        addMedicine();
+                        break;
+
+                    case 2:
+                        viewMedicines();
+                        break;
+
+                    case 3:
+                        searchMedicine();
+                        break;
+
+                    case 4:
+                        checkExpiredMedicines();
+                        break;
+
+                    case 5:
+                        checkNearExpiryMedicines();
+                        break;
+
+                    case 6:
+                        checkLowStock();
+                        break;
+
+                    case 7:
+                        updateStock();
+                        break;
+
+                    case 8:
+                        System.out.println("Thank you for using MediTrack!");
+                        break;
+
+                    default:
+                        System.out.println("Invalid choice! Please select 1-8.");
+                }
+
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number!");
+            } catch (DateTimeParseException e) {
+                System.out.println("Invalid date! Use YYYY-MM-DD format.");
+            }
+
+        } while (choice != 8);
+
+        sc.close();
+    }
+}
