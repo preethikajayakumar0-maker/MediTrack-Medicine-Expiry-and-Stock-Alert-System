@@ -89,9 +89,4 @@ Enter your choice:
 
 Through this project, I gained practical experience in Java programming, managing collections, handling user inputs, working with dates, and implementing basic inventory management operations.
 
-## Author
-
-**Preethika J**
-
-B.Tech – Electronics and Communication Engineering
 
